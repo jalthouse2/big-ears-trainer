@@ -166,12 +166,12 @@ details.more>summary:hover{color:var(--fg)}
 .mapwrap{display:flex;flex-direction:column;gap:12px}
 .maphead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .maphead h2{margin:0;font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:22px;letter-spacing:.02em}
-.pad{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));grid-template-rows:auto auto;gap:6px 4px}
+.pad{display:grid;grid-template-columns:var(--padcols,repeat(15,minmax(0,1fr)));grid-template-rows:auto auto;gap:6px 4px}
 .key{position:relative;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;transition:transform .08s,background .12s}
 .key:active{transform:translateY(1px)}
-.key.diat{grid-column:span 2;min-height:72px}
+.key.diat{min-height:72px}
 .key.r1.out{margin-top:10px}
-.key.out{grid-column:span 2;min-height:44px;background:var(--sunk);border-style:dashed}
+.key.out{margin-inline:29%;min-height:44px;background:var(--sunk);border-style:dashed}
 .key .big{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,5vw,34px);line-height:1}
 .key.out .big{font-size:clamp(17px,3.6vw,22px)}
 .key .sm{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
@@ -190,7 +190,7 @@ details.more>summary:hover{color:var(--fg)}
 .key.cton{border:2px solid var(--brass);background:var(--brass-soft);opacity:1}
 .key.now{box-shadow:0 0 0 3px var(--brass);opacity:1;transform:translateY(-2px)}
 .key .acc{position:absolute;left:0;bottom:0;height:3px;background:var(--brass);opacity:.8}
-.halfsteps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.halfsteps{display:grid;grid-template-columns:var(--padcols,repeat(15,minmax(0,1fr)));font-family:var(--font-mono);font-size:11px;color:var(--muted)}
 .halfsteps span{text-align:center}
 .halfsteps .h{color:var(--brass);font-weight:500}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin:0;padding:0;list-style:none}
@@ -233,7 +233,7 @@ details.more>summary:hover{color:var(--fg)}
 .fc.nut{border-right:6px solid var(--fg);background-color:var(--bg)}
 .fc.ow{opacity:.3}
 .fc:hover .dot.ghost{opacity:.5}
-.dot{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--font-mono);background:var(--surface);border:1px solid var(--line);color:var(--fg)}
+.dot{--d:25px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--font-mono);background:var(--surface);border:1px solid var(--line);color:var(--fg)}
 .dot.ghost{opacity:0}
 .dot.home{border:2px solid var(--home);color:var(--home)}
 .dot.trail{border:2px dashed var(--good)}
@@ -345,7 +345,7 @@ input#jam-prog,input#mel-prog,#mel-name,.songform input{border:1px solid var(--l
   .halfsteps{display:none}
   .fb,.fnums{grid-template-columns:20px repeat(15,minmax(19px,1fr));min-width:0}
   .fc{height:24px}
-  .dot{width:19px;height:19px;font-size:10px}
+  .dot{width:19px;height:19px;font-size:10px;--d:19px}
   .fnums{font-size:9px}
   .dock{gap:6px;padding-top:6px}
   .dockbar{flex-wrap:nowrap;gap:6px}
@@ -824,13 +824,16 @@ body.paused .circgo{opacity:.5}
 /* ===== Instruments, quieter neck, piano, tuner, rings ===== */
 .fb,.fnums{grid-template-columns:30px repeat(var(--n,15),minmax(34px,1fr))}
 .fb.zoom,.fnums.zoom{min-width:0;grid-template-columns:30px repeat(var(--n,5),minmax(0,1fr))}
-.fb.zoom .fc{height:38px}.fb.zoom .dot{width:28px;height:28px;font-size:13px}
+.fb.zoom .fc{height:38px}.fb.zoom .dot{width:28px;height:28px;font-size:13px;--d:28px}
 .fnums.zoom{font-size:12px}
 .fc.sname{display:grid;place-items:center;font:600 11px var(--font-mono);color:var(--muted);background:var(--bg);border-right:2px solid var(--fret)}
 .dot.pip{width:11px!important;height:11px!important;font-size:0!important;border-width:1px}
 .dot.pip.vox{width:15px!important;height:15px!important}
 .dot.up{background:var(--good-soft);border:2px solid var(--good);color:var(--fg)}
 .dot.dn{background:var(--bad-soft);border:2px solid var(--bad);color:var(--fg)}
+/* each number its own size (Settings): --k from numK, --d is the dot's base size */
+.dot.nk{width:calc(var(--d)*var(--k));height:calc(var(--d)*var(--k))}
+.key[style*="--k"] .big{display:inline-block;transform:scale(var(--k))}
 /* steps on the neck: each step size has its own colour and size; filled = up, ring = down */
 :root{--st0:#8CC4F2;--st1:#F2925C;--st2:#BE9BF5}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--st0:#2C78C0;--st1:#C55A1E;--st2:#7A4BC9}}
@@ -848,7 +851,7 @@ body.paused .circgo{opacity:.5}
 .stepinfo .k{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
 .stepinfo small{color:var(--muted)}
 .dot.pool.pip{background:transparent;border-color:var(--muted);opacity:.7}
-@media (max-width:620px){.fb,.fnums{grid-template-columns:20px repeat(var(--n,15),minmax(19px,1fr))}.fb.zoom,.fnums.zoom{grid-template-columns:22px repeat(var(--n,5),minmax(0,1fr))}.fb.zoom .fc{height:32px}.fb.zoom .dot{width:24px;height:24px;font-size:11px}}
+@media (max-width:620px){.fb,.fnums{grid-template-columns:20px repeat(var(--n,15),minmax(19px,1fr))}.fb.zoom,.fnums.zoom{grid-template-columns:22px repeat(var(--n,5),minmax(0,1fr))}.fb.zoom .fc{height:32px}.fb.zoom .dot{width:24px;height:24px;font-size:11px;--d:24px}}
 
 .kb{position:relative;height:120px;display:flex;border-radius:8px;overflow:hidden;background:var(--line);gap:2px;padding:2px;user-select:none;-webkit-user-select:none}
 .kw{flex:1;position:relative;border:0;border-radius:0 0 6px 6px;background:#F1ECE2;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px}
@@ -1842,6 +1845,7 @@ details.lvw>summary::-webkit-details-marker{display:none}
       </div>
       <button class="btn" id="onb-again" style="align-self:flex-start">See the welcome intro</button>
       <label class="check big"><input type="checkbox" id="opt-colours"> Give each number its own colour</label>
+      <label class="check big"><input type="checkbox" id="opt-nsize"> Give each number its own size (1 smallest, 7 largest)</label>
       <div class="field"><span>Range</span>
         <div class="seg" id="range"><button data-v="one">1 octave</button><button data-v="two">2 octaves</button></div></div>
       <div class="field"><span>Labels</span>
@@ -1950,6 +1954,8 @@ function labHTML(k){const d=DEG[pc(k)],x=mk(k);
 const T=()=>55+((S.key-7+12)%12);           // the 1: G3..F#4
 const H=()=>T()+(S.home<=6?S.home:S.home-12);  // home pitch: within a fifth of the 1 (the 6 sits just below it)
 const offOf=m=>((m-T())%12+12)%12;
+// each number its own size: grows with its distance above 1 (1 smallest, 7 largest)
+const numK=o=>(0.82+((o%12+12)%12)*0.4/11).toFixed(3);
 const oct=m=>two()?mk(m-H()):(m-H()>=12?'′':'');
 const labM=m=>lab(offOf(m))+oct(m);
 const upper=o=>T()-5+((o+5)%12);
@@ -2138,6 +2144,9 @@ function renderPad(){
   const pad=$('pad');pad.innerHTML='';
   const DR=DIATONIC.map(p=>[p,idOfDeg(p)]).sort((a,b)=>a[1]-b[1]),col={};
   DR.forEach(([p,off],i)=>col[p]=2*i+1);
+  // the map is a ruler: whole-step gaps wide, half-step gaps closed
+  const cols=[];DR.forEach(([p,off],i)=>{cols.push('minmax(0,4fr)');if(i<DR.length)cols.push(((i<6?DR[i+1][1]:12)-off)===1?'0fr':'1.5fr')});cols.push('minmax(0,4fr)');
+  document.documentElement.style.setProperty('--padcols',cols.join(' '));
   OUTSIDE.forEach(p=>{const off=idOfDeg(p);let j=0;DR.forEach(([q,o2],i)=>{if(o2<off)j=i});col[p]=2*j+2});col[12]=15;
   const VC=voxChordNow(),CN=chordNow||VC,KFON=S.tab==='key'&&KF,inPlay=KFON?DIATONIC:VC?VC.tones:S.pool;
   padKeys().forEach(({k:o,o:base,r})=>{const b=document.createElement('button');
@@ -2151,7 +2160,8 @@ function renderPad(){
     if(CN&&!marks[o]){if(pc(o)===CN.root)b.classList.add('croot');else if(CN.tones.includes(pc(o)))b.classList.add('cton')}
     if(nowKey===o)b.classList.add('now');
     if(KFON){const ap=(pc(o)+S.key)%12,w=KF.w[ap]/(KF.max||1);if(KF.w[ap]>0){b.classList.add('kfh');b.style.setProperty('--kw',Math.max(0.12,w).toFixed(2));if(!DIATONIC.includes(pc(o))&&w>0.15)b.classList.add('kfo')}if(KF.q&&KF.q.opts.includes(ap))b.classList.add('kfq')}
-    b.style.gridColumn=`${col[base]} / span 2`;
+    b.style.gridColumn=isD?`${col[base]} / span 1`:`${col[base]-1} / span 3`;
+    if(S.nsize!==false)b.style.setProperty('--k',numK(pc(o)));
     b.innerHTML=labHTML(o);
     const a=STATS[pc(o)];if(a&&a.n){const bar=document.createElement('span');bar.className='acc';bar.style.width=Math.round(100*a.c/a.n)+'%';b.appendChild(bar);
       b.title=`${labK(o)}: ${a.c}/${a.n} right first try`}
@@ -2159,7 +2169,7 @@ function renderPad(){
     b.addEventListener('click',()=>padPress(o));pad.appendChild(b)});
   const hs=$('halfsteps');hs.innerHTML='';
   DR.forEach(([p,off],i)=>{const nx=i<6?DR[i+1][1]:12,s=nx-off===1?'H':'W',sp=document.createElement('span');sp.textContent=s;if(s==='H')sp.classList.add('h');
-    sp.style.gridColumn=`${2*i+2} / span 2`;hs.appendChild(sp)});
+    sp.style.gridColumn=`${2*i+1} / span 3`;sp.style.gridRow='1';hs.appendChild(sp)});
   const sel=$('lvl-sel'),cur=LEVELS.findIndex(L=>same(L.pool(),S.pool)),nl=a=>a.slice().sort((x,y)=>idOfDeg(x)-idOfDeg(y)).map(lab).join(' ');
   sel.innerHTML=LEVELS.map((L,i)=>`<option value="${i}">${L.name}: ${nl(L.pool())}</option>`).join('')+(cur<0?`<option value="-1">Custom: ${nl(S.pool)}</option>`:'');sel.value=String(cur);
   const pr=$('pool');pr.querySelectorAll('.chip').forEach(c=>c.remove());
@@ -2497,7 +2507,8 @@ function renderFB(){
     if(!vis){if(show==='all'&&S.pool.includes(o)){vis=true;if(o!==S.home)extra='pool pip'}else if(show==='home'&&o===S.home)vis=true}
     const cls=['dot',vis?'':'ghost',o===S.home&&!st&&!extra&&(vis||S.tab!=='vox')?'home':'',st,extra,now?'now':''].filter(Boolean).join(' ');
     if(f===FRETLIST[0]&&f>0)h+=`<span class="fc sname">${STR[s]}</span>`;
-    h+=`<button class="fc${f===0?' nut':''}${!whole&&!iw&&!shapeIds.has(id)&&!quizIds.has(id)?' ow':''}" data-c="${id}" aria-label="String ${s+1} fret ${f}"><span class="${cls}">${vis?label:''}</span></button>`}
+    const nk=vis&&S.nsize!==false&&!/\b(pip|sd[012])\b/.test(cls)?` nk" style="--k:${numK(o)}`:'';
+    h+=`<button class="fc${f===0?' nut':''}${!whole&&!iw&&!shapeIds.has(id)&&!quizIds.has(id)?' ow':''}" data-c="${id}" aria-label="String ${s+1} fret ${f}"><span class="${cls}${nk}">${vis?label:''}</span></button>`}
   el.innerHTML=h;
   $('fnums').innerHTML=(FRETLIST[0]>0?'<span></span>':'')+FRETLIST.map(f=>`<span>${zoom?(f||''):([3,5,7,9,12,15].includes(f)?f:'')}</span>`).join('')}
 $('fb').addEventListener('click',e=>{const b=e.target.closest('.fc');if(!b)return;const [s,f]=b.dataset.c.split('-').map(Number);fbPress(s,f)});
@@ -5214,6 +5225,7 @@ function practiseWeak(){const w=weakPool();if(!w.length){toast('Not enough answe
 
 $('deg-weak').addEventListener('click',practiseWeak);
 $('vx-all').checked=!!S.voxAll;$('vx-all').addEventListener('change',e=>{S.voxAll=e.target.checked;persist();renderFB()});
+$('opt-nsize').checked=S.nsize!==false;$('opt-nsize').addEventListener('change',e=>{S.nsize=e.target.checked;persist();renderPad()});
 $('opt-colours').checked=!!S.colours;document.documentElement.classList.toggle('cnum',!!S.colours);$('opt-colours').addEventListener('change',e=>{S.colours=e.target.checked;persist();document.documentElement.classList.toggle('cnum',S.colours)});
 
 /* ---------- Chords on the neck, "Chords": the shapes you'd normally strum (open and barre) ---------- */
@@ -5282,7 +5294,7 @@ new MutationObserver(()=>applyBrief()).observe(document.body,{childList:true,sub
 /* ---------- Settings in sections that open and close ---------- */
 (function(){const dr=$('drawer');if(!dr)return;
   const SECS=[['inst','Instrument'],['nums','Key and numbers'],['key','Hearing the key'],['sound','Sound'],['drone','Drone'],['mic','Microphone'],['rem','Practice reminder'],['prog','Progress and levels'],['help','Help']];
-  const anchor={inst:'inst','fb-nums-f':'inst',remind:'rem','onb-again':'help','opt-colours':'nums',range:'nums',labels:'nums',ctxmode:'key',every:'key','opt-autopace':'prog','opt-unlock':'prog',
+  const anchor={inst:'inst','fb-nums-f':'inst',remind:'rem','onb-again':'help','opt-colours':'nums','opt-nsize':'nums',range:'nums',labels:'nums',ctxmode:'key',every:'key','opt-autopace':'prog','opt-unlock':'prog',
     drone:'drone','drone-idle':'drone','drone-fifth':'drone',voice:'sound',room:'sound',audition:'sound',vol:'sound'};
   const SICON={"inst": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 3l2 2-6.5 6.5\"/><path d=\"M14 9.5a3 3 0 0 0-4.2 0l-.6.6a2 2 0 0 1-2.5.3 3.5 3.5 0 0 0-4.2 4.6l1.5 1.5a3.5 3.5 0 0 0 4.6.6 2 2 0 0 1 2.6.3\"/><circle cx=\"9.5\" cy=\"14.5\" r=\"1.4\"/></svg>", "nums": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9h16M4 15h16M10 3L8 21M16 3l-2 18\"/></svg>", "key": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 18a4 4 0 0 0 6-1.5c.8-1.6 2.2-2.1 3-3.5A5 5 0 1 0 7 9\"/><path d=\"M10 9.5a2 2 0 1 1 3 1.7\"/></svg>", "sound": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9v6h4l5 4V5L8 9z\"/><path d=\"M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11\"/></svg>", "drone": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12c2.5-4 4.5-4 6 0s3.5 4 6 0 3.5-4 6 0\"/><path d=\"M3 18h18\" opacity=\".5\"/></svg>", "mic": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/></svg>", "rem": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/></svg>", "prog": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>"};
   const box={};SECS.forEach(([k,t])=>{const d=document.createElement('details');d.className='setsec';d.dataset.k=k;d.innerHTML=`<summary><i class="seticon">${SICON[k]||''}</i><span>${t}</span><small class="setval"></small></summary><div class="setbody"></div>`;box[k]=d});
