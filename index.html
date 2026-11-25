@@ -831,6 +831,18 @@ body.paused .circgo{opacity:.5}
 .dot.pip.vox{width:15px!important;height:15px!important}
 .dot.up{background:var(--good-soft);border:2px solid var(--good);color:var(--fg)}
 .dot.dn{background:var(--bad-soft);border:2px solid var(--bad);color:var(--fg)}
+/* steps on the neck: each step size has its own colour and size; filled = up, ring = down */
+:root{--st0:#8CC4F2;--st1:#F2925C;--st2:#BE9BF5}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--st0:#2C78C0;--st1:#C55A1E;--st2:#7A4BC9}}
+:root[data-theme="light"]{--st0:#2C78C0;--st1:#C55A1E;--st2:#7A4BC9}
+.dot.sd0{--sc:var(--st0);transform:scale(.78)}
+.dot.sd1{--sc:var(--st1);transform:scale(.96)}
+.dot.sd2{--sc:var(--st2);transform:scale(1.18)}
+.dot.sd0,.dot.sd1,.dot.sd2{background:var(--sc);border:2px solid var(--sc);color:var(--on-brass);position:relative;z-index:1}
+.dot.sd1.dn,.dot.sd2.dn{background:var(--bg);color:var(--fg);border-width:3px}
+.stepinfo .k.ring{background:transparent!important;border:2px solid var(--muted)}
+.stepinfo .k.fill{background:var(--muted)}
+.stepinfo .sw{display:inline-block;border-radius:50%;margin:0 5px 0 2px;vertical-align:middle}
 .stepinfo{display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.45}
 .stepinfo p{margin:0}
 .stepinfo .k{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
@@ -1517,7 +1529,7 @@ details.lvw>summary::-webkit-details-marker{display:none}
     <div class="seg keep voxmode" id="step-mode"><button data-v="see">Explore</button><button data-v="find">Find it</button><button data-v="walk">Walk</button></div>
     <p class="eyebrow">Steps on the neck</p>
     <div class="howto"><p class="why"><b>Why:</b> melodies move mostly by steps. Knowing where the next half or whole step is, on this string or the next, lets your hand follow your ear without leaving its spot.</p><p>Same note, one string over: 5 frets away (4 between G and B).</p><p>A half step is 1 fret, a whole step 2. Across a string, add or take away from that 5.</p><p>Explore: tap any note to see its neighbours. Find it: the app names a step, you find it on the next string. Walk: hear a short line and play it in one position.</p></div>
-    <div class="field" id="step-size-f"><div class="seg" id="step-size"><button data-v="0">Same note</button><button data-v="1">Half step</button><button data-v="2">Whole step</button></div></div>
+    <div class="field" id="step-size-f"><div class="seg" id="step-size"><button data-v="0">Same note</button><button data-v="1">Half step</button><button data-v="2">Whole step</button><button data-v="all">All</button></div></div>
     <div class="stepinfo keep" id="step-info"></div>
     <div class="actions" id="step-row"><p class="prompt" id="step-prompt">Press ▶ to start.</p></div>
     <p class="feedback" id="step-fb"></p>
@@ -4821,11 +4833,14 @@ function stepStr(s){const n=STR[s];return (S.inst==='guitar'?(s===0?'high e':s==
 function stepWin(){if(S.stepMode==='walk'&&STEP.w)return {lo:STEP.w.lo,hi:STEP.w.lo+4,name:'one position'};
   if(S.stepMode==='find'&&STEP.q){const lo=Math.max(0,Math.min(STEP.q.f-5,FRETS-10));return {lo,hi:Math.min(FRETS,lo+10),name:'around the note'}}return WINDOWS[0]}
 // the note's neighbours within reach: this string, and one string either side
-function stepCells(s,f,d){const m=OPEN[s]+f,out=[];
-  const add=(s2,dm,dir)=>{const f2=m+dm-OPEN[s2];if(f2<0||f2>FRETS)return;if(s2!==s&&Math.abs(f2-f)>(d?4:5))return;out.push({s:s2,f:f2,dir,m:m+dm})};
+function stepCells(s,f,d){if(d==='all')return [0,1,2].flatMap(k=>stepCells(s,f,k));const m=OPEN[s]+f,out=[];
+  const add=(s2,dm,dir)=>{const f2=m+dm-OPEN[s2];if(f2<0||f2>FRETS)return;if(s2!==s&&Math.abs(f2-f)>(d?4:5))return;out.push({s:s2,f:f2,dir,m:m+dm,d})};
   for(const s2 of [s-1,s,s+1]){if(s2<0||s2>=OPEN.length)continue;if(d===0){if(s2!==s)add(s2,0,0)}else{add(s2,d,1);add(s2,-d,-1)}}
   return out}
-const stepCls=c=>c.dir>0?'up':c.dir<0?'dn':'tone';
+const stepCls=c=>'sd'+c.d+(c.dir>0?' up':c.dir<0?' dn':'');
+const stepD=()=>S.stepSize==='all'?'all':+S.stepSize;
+const STEP_NM=['same note','half step','whole step'];
+const stepSw=(d,dir)=>{const px=[9,11,14][d];return `<span class="sw" style="width:${px}px;height:${px}px;${dir<0?`border:2px solid var(--st${d})`:`background:var(--st${d})`}"></span>`};
 const stepAway=(c,f)=>{const df=c.f-f;return df===0?'same fret':`${Math.abs(df)} fret${Math.abs(df)>1?'s':''} ${df<0?'back':'up'}`};
 function stepSync(enter){if(enter){STEP.from=null;STEP.opts=[];STEP.cells={};STEP.q=null;STEP.w=null}
   const md=S.stepMode;document.querySelectorAll('#step-mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===md));
@@ -4839,23 +4854,23 @@ function stepScore(){$('step-score').textContent=STEP.n?`${STEP.c}/${STEP.n} fir
 function stepFlash(id){cellNow=id;renderFB();setTimeout(()=>{if(cellNow===id){cellNow=null;renderFB()}},900)}
 
 /* Explore: tap a note, see where its neighbours are */
-function stepSee(s,f){STEP.from={s,f};const d=+S.stepSize;STEP.opts=stepCells(s,f,d);STEP.cells={[s+'-'+f]:'vox'};
+function stepSee(s,f){STEP.from={s,f};const d=stepD();STEP.opts=stepCells(s,f,d);STEP.cells={[s+'-'+f]:'vox'};
   STEP.opts.forEach(c=>STEP.cells[c.s+'-'+c.f]=stepCls(c));renderFB();stepInfo()}
-function stepInfo(){const el=$('step-info'),fr=STEP.from,d=+S.stepSize,sz=d===1?'half step':'whole step';
-  const key=`<p><small><span class="k" style="background:var(--brass)"></span>your note · <span class="k" style="background:var(--good)"></span>up · <span class="k" style="background:var(--bad)"></span>down${d===0?' · <span class="k" style="background:var(--brass-soft);border:1px solid var(--brass)"></span>same note':''}</small></p>`;
+function stepInfo(){const el=$('step-info'),fr=STEP.from,d=stepD(),ds=d==='all'?[0,1,2]:[d];
+  const key=`<p><small><span class="k" style="background:var(--brass)"></span>your note · ${ds.map(k=>stepSw(k,1)+STEP_NM[k]).join(' · ')}${ds.some(k=>k>0)?' · <span class="k fill"></span>filled: up · <span class="k ring"></span>ring: down':''}</small></p>`;
   if(!fr){el.innerHTML=`<p>Tap any note on the neck.</p>${key}`;return}
   const m=OPEN[fr.s]+fr.f,where=c=>c.s===fr.s?`fret ${c.f} here`:`fret ${c.f} on the ${STR[c.s]} string <small>(${stepAway(c,fr.f)})</small>`;
-  const list=dir=>STEP.opts.filter(c=>c.dir===dir).sort((a,b)=>(a.s===fr.s?-1:0)-(b.s===fr.s?-1:0)).map(where).join(' · ')||'<small>out of reach here</small>';
+  const list=(k,dir)=>STEP.opts.filter(c=>c.d===k&&c.dir===dir).sort((a,b)=>(a.s===fr.s?-1:0)-(b.s===fr.s?-1:0)).map(where).join(' · ')||'<small>out of reach here</small>';
   let h=`<p><b>${lab(offOf(m))}</b> (${NAMES[m%12]}) on the ${stepStr(fr.s)}, fret ${fr.f}.</p>`;
-  if(d===0)h+=`<p>Same note: ${list(0)}.</p>`;
-  else{const up=STEP.opts.find(c=>c.dir>0),dn=STEP.opts.find(c=>c.dir<0);
-    h+=`<p>Up a ${sz}${up?` to <b>${lab(offOf(up.m))}</b>`:''}: ${list(1)}.</p><p>Down a ${sz}${dn?` to <b>${lab(offOf(dn.m))}</b>`:''}: ${list(-1)}.</p>`}
+  ds.forEach(k=>{if(k===0){h+=`<p>${stepSw(0,1)}Same note: ${list(0,0)}.</p>`;return}
+    const sz=STEP_NM[k],up=STEP.opts.find(c=>c.d===k&&c.dir>0),dn=STEP.opts.find(c=>c.d===k&&c.dir<0);
+    h+=`<p>${stepSw(k,1)}Up a ${sz}${up?` to <b>${lab(offOf(up.m))}</b>`:''}: ${list(k,1)}.</p><p>${stepSw(k,-1)}Down a ${sz}${dn?` to <b>${lab(offOf(dn.m))}</b>`:''}: ${list(k,-1)}.</p>`});
   h+=`<p><small>Tap a coloured dot to hear the step. Tap any other note to move there.</small></p>`+key;el.innerHTML=h}
 
 /* Find it: the app names a step, you find it on the next string */
 const stepAsk=q=>q.d0===0?'Same note, on the next string.':`${q.dir>0?'Up':'Down'} a ${q.d0===1?'half':'whole'} step, on the next string.`;
-function stepFindNext(){stopAll();ensure();const d0=+S.stepSize,last=STEP.q;let q,n=0;
-  do{const s=Math.floor(Math.random()*OPEN.length),f=1+Math.floor(Math.random()*Math.min(11,FRETS-1)),dir=d0?(Math.random()<0.5?1:-1):0;
+function stepFindNext(){stopAll();ensure();const last=STEP.q;let q,n=0;
+  do{const d0=S.stepSize==='all'?Math.floor(Math.random()*3):+S.stepSize,s=Math.floor(Math.random()*OPEN.length),f=1+Math.floor(Math.random()*Math.min(11,FRETS-1)),dir=d0?(Math.random()<0.5?1:-1):0;
     const ans=stepCells(s,f,d0).filter(c=>c.s!==s&&c.dir===dir);q={s,f,m:OPEN[s]+f,d:d0*dir,d0,dir,ans,tries:0,done:false}}
   while((!q.ans.length||(last&&last.s===q.s&&last.f===q.f))&&++n<80);
   STEP.q=q;STEP.cells={[q.s+'-'+q.f]:'vox'};renderFB();
