@@ -191,8 +191,9 @@ details.more>summary:hover{color:var(--fg)}
 .key.now{box-shadow:0 0 0 3px var(--brass);opacity:1;transform:translateY(-2px)}
 .key .acc{position:absolute;left:0;bottom:0;height:3px;background:var(--brass);opacity:.8}
 .halfsteps{display:grid;grid-template-columns:var(--padcols,repeat(15,minmax(0,1fr)));font-family:var(--font-mono);font-size:11px;color:var(--muted)}
-.halfsteps span{text-align:center}
-.halfsteps .h{color:var(--brass);font-weight:500}
+.halfsteps{margin-top:2px}
+.halfsteps span{text-align:center;border:2px solid var(--muted);border-top:0;border-radius:0 0 7px 7px;padding:4px 0 3px;line-height:1;font-weight:600;font-size:12px}
+.halfsteps .h{color:var(--brass);font-weight:600;border-color:var(--brass);border-width:3px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin:0;padding:0;list-style:none}
 .legend li{display:inline-flex;align-items:center;gap:6px}
 .sw{width:18px;height:14px;border-radius:4px;border:1px solid var(--line);background:var(--surface);display:inline-block;position:relative;overflow:hidden}
@@ -335,7 +336,7 @@ input#jam-prog,input#mel-prog,#mel-name,.songform input{border:1px solid var(--l
   .top{gap:8px 16px}
   .stage{padding:14px;gap:10px}
   .prompt{font-size:16px}
-  .key.diat{min-height:48px}
+  .key.diat{min-height:48px;--kh:48px}
   .key.out{min-height:28px}
   .key{padding:4px 1px 6px}
   .key .big{font-size:22px}
@@ -733,7 +734,7 @@ body:not([data-screen="game"]) #set-toggle{display:none}
 .cc .stp{height:16px;position:relative}
 .cc .stp span{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);font:600 10px var(--font-mono);padding:0 3px;border-radius:3px;background:var(--sunk);color:var(--muted);z-index:2}
 .cc .stp span.h{background:var(--brass);color:var(--on-brass)}
-@media (max-width:620px){.halfsteps{display:grid!important;font-size:9px;margin-top:-2px}}
+@media (max-width:620px){.halfsteps{display:grid!important;margin-top:0}}
 
 .secttabs{display:flex;flex-wrap:wrap;gap:6px}
 .secttabs button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px}
@@ -832,8 +833,8 @@ body.paused .circgo{opacity:.5}
 .dot.up{background:var(--good-soft);border:2px solid var(--good);color:var(--fg)}
 .dot.dn{background:var(--bad-soft);border:2px solid var(--bad);color:var(--fg)}
 /* each number its own size (Settings): --k from numK, --d is the dot's base size */
-.dot.nk{width:calc(var(--d)*var(--k));height:calc(var(--d)*var(--k))}
-.key[style*="--k"] .big{display:inline-block;transform:scale(var(--k))}
+.key.diat[style*="--k"]{align-self:end;min-height:calc(var(--kh,72px)*var(--k))}
+.key[style*="--k"] .big{display:inline-block;transform:scale(calc(.5 + var(--k)/2))}
 /* steps on the neck: each step size has its own colour and size; filled = up, ring = down */
 :root{--st0:#8CC4F2;--st1:#F2925C;--st2:#BE9BF5}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--st0:#2C78C0;--st1:#C55A1E;--st2:#7A4BC9}}
@@ -1845,7 +1846,7 @@ details.lvw>summary::-webkit-details-marker{display:none}
       </div>
       <button class="btn" id="onb-again" style="align-self:flex-start">See the welcome intro</button>
       <label class="check big"><input type="checkbox" id="opt-colours"> Give each number its own colour</label>
-      <label class="check big"><input type="checkbox" id="opt-nsize"> Give each number its own size (1 smallest, 7 largest)</label>
+      <label class="check big"><input type="checkbox" id="opt-nsize"> Give each number on the map its own size (1 smallest, rising to 1′)</label>
       <div class="field"><span>Range</span>
         <div class="seg" id="range"><button data-v="one">1 octave</button><button data-v="two">2 octaves</button></div></div>
       <div class="field"><span>Labels</span>
@@ -1955,7 +1956,7 @@ const T=()=>55+((S.key-7+12)%12);           // the 1: G3..F#4
 const H=()=>T()+(S.home<=6?S.home:S.home-12);  // home pitch: within a fifth of the 1 (the 6 sits just below it)
 const offOf=m=>((m-T())%12+12)%12;
 // each number its own size: grows with its distance above 1 (1 smallest, 7 largest)
-const numK=o=>(0.82+((o%12+12)%12)*0.4/11).toFixed(3);
+const numK=o=>(0.8+Math.min(12,o)*0.45/12).toFixed(3);
 const oct=m=>two()?mk(m-H()):(m-H()>=12?'′':'');
 const labM=m=>lab(offOf(m))+oct(m);
 const upper=o=>T()-5+((o+5)%12);
@@ -2145,7 +2146,7 @@ function renderPad(){
   const DR=DIATONIC.map(p=>[p,idOfDeg(p)]).sort((a,b)=>a[1]-b[1]),col={};
   DR.forEach(([p,off],i)=>col[p]=2*i+1);
   // the map is a ruler: whole-step gaps wide, half-step gaps closed
-  const cols=[];DR.forEach(([p,off],i)=>{cols.push('minmax(0,4fr)');if(i<DR.length)cols.push(((i<6?DR[i+1][1]:12)-off)===1?'0fr':'1.5fr')});cols.push('minmax(0,4fr)');
+  const cols=[];DR.forEach(([p,off],i)=>{cols.push('minmax(0,4fr)');if(i<DR.length)cols.push(((i<6?DR[i+1][1]:12)-off)===1?'0fr':'2fr')});cols.push('minmax(0,4fr)');
   document.documentElement.style.setProperty('--padcols',cols.join(' '));
   OUTSIDE.forEach(p=>{const off=idOfDeg(p);let j=0;DR.forEach(([q,o2],i)=>{if(o2<off)j=i});col[p]=2*j+2});col[12]=15;
   const VC=voxChordNow(),CN=chordNow||VC,KFON=S.tab==='key'&&KF,inPlay=KFON?DIATONIC:VC?VC.tones:S.pool;
@@ -2161,15 +2162,15 @@ function renderPad(){
     if(nowKey===o)b.classList.add('now');
     if(KFON){const ap=(pc(o)+S.key)%12,w=KF.w[ap]/(KF.max||1);if(KF.w[ap]>0){b.classList.add('kfh');b.style.setProperty('--kw',Math.max(0.12,w).toFixed(2));if(!DIATONIC.includes(pc(o))&&w>0.15)b.classList.add('kfo')}if(KF.q&&KF.q.opts.includes(ap))b.classList.add('kfq')}
     b.style.gridColumn=isD?`${col[base]} / span 1`:`${col[base]-1} / span 3`;
-    if(S.nsize!==false)b.style.setProperty('--k',numK(pc(o)));
+    if(S.nsize!==false&&isD)b.style.setProperty('--k',numK(base));
     b.innerHTML=labHTML(o);
     const a=STATS[pc(o)];if(a&&a.n){const bar=document.createElement('span');bar.className='acc';bar.style.width=Math.round(100*a.c/a.n)+'%';b.appendChild(bar);
       b.title=`${labK(o)}: ${a.c}/${a.n} right first try`}
     b.setAttribute('aria-label',`Degree ${labK(o)}`);
     b.addEventListener('click',()=>padPress(o));pad.appendChild(b)});
   const hs=$('halfsteps');hs.innerHTML='';
-  DR.forEach(([p,off],i)=>{const nx=i<6?DR[i+1][1]:12,s=nx-off===1?'H':'W',sp=document.createElement('span');sp.textContent=s;if(s==='H')sp.classList.add('h');
-    sp.style.gridColumn=`${2*i+1} / span 3`;sp.style.gridRow='1';hs.appendChild(sp)});
+  DR.forEach(([p,off],i)=>{const nx=i<6?DR[i+1][1]:12,h=nx-off===1,sp=document.createElement('span');sp.textContent=h?'H':'W';if(h)sp.classList.add('h');
+    sp.style.gridColumn=`${2*i+1} / span 3`;sp.style.gridRow='1';sp.style.marginInline=h?'calc(25% + 2px)':'calc(20% + 3px)';hs.appendChild(sp)});
   const sel=$('lvl-sel'),cur=LEVELS.findIndex(L=>same(L.pool(),S.pool)),nl=a=>a.slice().sort((x,y)=>idOfDeg(x)-idOfDeg(y)).map(lab).join(' ');
   sel.innerHTML=LEVELS.map((L,i)=>`<option value="${i}">${L.name}: ${nl(L.pool())}</option>`).join('')+(cur<0?`<option value="-1">Custom: ${nl(S.pool)}</option>`:'');sel.value=String(cur);
   const pr=$('pool');pr.querySelectorAll('.chip').forEach(c=>c.remove());
@@ -2507,8 +2508,7 @@ function renderFB(){
     if(!vis){if(show==='all'&&S.pool.includes(o)){vis=true;if(o!==S.home)extra='pool pip'}else if(show==='home'&&o===S.home)vis=true}
     const cls=['dot',vis?'':'ghost',o===S.home&&!st&&!extra&&(vis||S.tab!=='vox')?'home':'',st,extra,now?'now':''].filter(Boolean).join(' ');
     if(f===FRETLIST[0]&&f>0)h+=`<span class="fc sname">${STR[s]}</span>`;
-    const nk=vis&&S.nsize!==false&&!/\b(pip|sd[012])\b/.test(cls)?` nk" style="--k:${numK(o)}`:'';
-    h+=`<button class="fc${f===0?' nut':''}${!whole&&!iw&&!shapeIds.has(id)&&!quizIds.has(id)?' ow':''}" data-c="${id}" aria-label="String ${s+1} fret ${f}"><span class="${cls}${nk}">${vis?label:''}</span></button>`}
+    h+=`<button class="fc${f===0?' nut':''}${!whole&&!iw&&!shapeIds.has(id)&&!quizIds.has(id)?' ow':''}" data-c="${id}" aria-label="String ${s+1} fret ${f}"><span class="${cls}">${vis?label:''}</span></button>`}
   el.innerHTML=h;
   $('fnums').innerHTML=(FRETLIST[0]>0?'<span></span>':'')+FRETLIST.map(f=>`<span>${zoom?(f||''):([3,5,7,9,12,15].includes(f)?f:'')}</span>`).join('')}
 $('fb').addEventListener('click',e=>{const b=e.target.closest('.fc');if(!b)return;const [s,f]=b.dataset.c.split('-').map(Number);fbPress(s,f)});
