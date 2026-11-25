@@ -603,6 +603,8 @@ body:not([data-screen="game"]) #set-toggle{display:none}
 .cnum .key.diat{background-image:linear-gradient(var(--nc),var(--nc));background-size:100% 5px;background-repeat:no-repeat;background-position:top}
 .cnum .key.diat[data-pc="0"]{--nc:var(--n0)}.cnum .key.diat[data-pc="2"]{--nc:var(--n2)}.cnum .key.diat[data-pc="4"]{--nc:var(--n4)}.cnum .key.diat[data-pc="5"]{--nc:var(--n5)}
 .cnum .key.home .big{color:var(--nc)}
+.cnum .key.diat:not(.ok):not(.no):not(.croot):not(.cton){background-color:color-mix(in srgb,var(--nc) 22%,var(--surface))}
+.cnum .key.diat:not(.home):not(.ok):not(.no):not(.croot):not(.cton):not(.trail){border-color:color-mix(in srgb,var(--nc) 60%,var(--line))}
 .cnum .key.diat[data-pc="7"]{--nc:var(--n7)}.cnum .key.diat[data-pc="9"]{--nc:var(--n9)}.cnum .key.diat[data-pc="11"]{--nc:var(--n11)}
 .cnum .key.diat[data-pc="0"],.cnum #circ .cn[data-p="0"] text,.cnum [data-pc="0"].singnum,.cnum .fnum[data-pc="0"]{color:var(--n0);fill:var(--n0)}
 .cnum .key.diat[data-pc="2"],.cnum #circ .cn[data-p="2"] text,.cnum [data-pc="2"].singnum,.cnum .fnum[data-pc="2"]{color:var(--n2);fill:var(--n2)}
@@ -5226,7 +5228,7 @@ function practiseWeak(){const w=weakPool();if(!w.length){toast('Not enough answe
 $('deg-weak').addEventListener('click',practiseWeak);
 $('vx-all').checked=!!S.voxAll;$('vx-all').addEventListener('change',e=>{S.voxAll=e.target.checked;persist();renderFB()});
 $('opt-nsize').checked=S.nsize!==false;$('opt-nsize').addEventListener('change',e=>{S.nsize=e.target.checked;persist();renderPad()});
-$('opt-colours').checked=!!S.colours;document.documentElement.classList.toggle('cnum',!!S.colours);$('opt-colours').addEventListener('change',e=>{S.colours=e.target.checked;persist();document.documentElement.classList.toggle('cnum',S.colours)});
+$('opt-colours').checked=S.colours!==false;document.documentElement.classList.toggle('cnum',S.colours!==false);$('opt-colours').addEventListener('change',e=>{S.colours=e.target.checked;persist();document.documentElement.classList.toggle('cnum',S.colours)});
 
 /* ---------- Chords on the neck, "Chords": the shapes you'd normally strum (open and barre) ---------- */
 var STD={i:0,shapes:[],ids:new Set()};
