@@ -873,8 +873,9 @@ body.paused .circgo{opacity:.5}
 .gring button.g0{--gc:var(--gr0)}.gring button.g1{--gc:var(--gr1)}.gring button.g2{--gc:var(--gr2)}
 .gring .ar{color:var(--muted);font-size:13px}
 .gstr{display:grid;grid-template-columns:auto auto 1fr;gap:4px 12px;align-items:center}
-.gstr span:nth-child(3n+1){color:var(--muted);font-size:13px}
+.gstr .gs{color:var(--muted);font-size:13px}
 .gstr b{font-family:var(--font-mono)}
+.gstr .gj{grid-column:1/-1;color:var(--muted);font-size:12px;padding-left:8px;margin:-2px 0}
 .gnav{display:flex;gap:10px;align-items:center}
 .stepinfo{display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.45}
 .stepinfo p{margin:0}
@@ -4987,11 +4988,11 @@ function stepWalkDone(){const w=STEP.w;w.done=true;const first=w.tries===0;STEP.
 
 /* Groups of 3: one position, three numbers per string, only three shapes */
 // a group is three neighbouring numbers; its shape is set by its two steps: whole-whole, whole-half or half-whole
-const GRP_T=[{k:'WW',nm:'whole-whole',f:[0,2,4]},{k:'WH',nm:'whole-half',f:[0,2,3]},{k:'HW',nm:'half-whole',f:[0,1,3]}];
+const GRP_T=[{k:'WW',nm:'W',st:'whole, whole',f:[0,2,4]},{k:'WH',nm:'Minor start',st:'whole, half',f:[0,2,3]},{k:'HW',nm:'Half-step start',st:'half, whole',f:[0,1,3]}];
 const grpStep=d=>((DIATONIC[(d+1)%7]-DIATONIC[d%7])+12)%12;
 const grpType=d=>{const a=grpStep(d),b=grpStep(d+1);return a===2&&b===2?0:a===2?1:2};
 const grpNums=d=>[0,1,2].map(i=>lab(DIATONIC[(d+i)%7])).join(' ');
-const GRP_RING=[0,3,6,2,5,1,4];   // string to string the next group starts three numbers on: 1 2 3 → 4 5 6 → 7 1 2 …
+const GRP_RING=[4,0,3,6,2,5,1];   // string to string the next group starts three numbers on: 5 6 7 → 1 2 3 → 4 5 6 → 7 1 2 …
 if(S.grpStart==null)S.grpStart=0;
 function grpPos(){const d0=S.grpStart,lo=OPEN.length-1,want=DIATONIC[d0];
   const f0=((T()+want-OPEN[lo])%12+12)%12;
@@ -5012,17 +5013,19 @@ function grpSync(){const el=$('grp-info');
   const ring=GRP_RING.map((d,j)=>`<button class="g${grpType(d)}${used(d)?' on':''}${d===S.grpStart?' first':''}" data-d="${d}">${grpNums(d)}</button>`).join('<span class="ar">→</span>');
   const left=GRP_RING.find(d=>!used(d));
   const rows=[];for(let s=OPEN.length-1;s>=0;s--){const g=P.filter(c=>c.s===s);
-    rows.push(`<span>${stepStr(s)}</span><b>${g.map(c=>lab(DIATONIC[c.d])).join(' ')}</b><span>${shape(g[0].t)} <small>frets ${g[0].f}–${g[2].f}</small></span>`)}
-  el.innerHTML=`<div class="grpkey">${GRP_T.map((t,i)=>`<div>${shape(i)}<span><b>${t.nm}</b> <small>${[0,1,2,3,4,5,6].filter(d=>grpType(d)===i).map(grpNums).join(' · ')}</small></span></div>`).join('')}</div>
-  <p><small>Only three shapes. A half step (3–4 or 7–1) inside the group is what bends it.</small></p>
-  <p><b>The chain.</b> Each string picks up three numbers after the last one. Seven groups, always in this order:</p>
+    if(s<OPEN.length-1){const pv=P.filter(c=>c.s===s+1)[2],j=grpStep(pv.d)===1?'half':'whole';rows.push(`<span class="gj">↑ ${j}-step jump, ${lab(DIATONIC[pv.d])} to ${lab(DIATONIC[g[0].d])}</span>`)}
+    rows.push(`<span class="gs">${stepStr(s)}</span><b>${g.map(c=>lab(DIATONIC[c.d])).join(' ')}</b><span>${shape(g[0].t)} <small>${GRP_T[g[0].t].nm}</small></span>`)}
+  el.innerHTML=`<div class="grpkey">${GRP_T.map((t,i)=>`<div>${shape(i)}<span><b>${t.nm}</b> <small>${t.st}</small><br><span style="font-family:var(--font-mono)">${GRP_RING.filter(d=>grpType(d)===i).map(grpNums).join(' · ')}</span></span></div>`).join('')}</div>
+  <p><small>Only three shapes. The half steps are only 3–4 and 7–1: where one falls decides the shape.</small></p>
+  <p><b>The order never changes.</b> Each string carries on from the last, by a half-step or whole-step jump. Up the strings:</p>
   <div class="gring" id="grp-ring">${ring}</div>
-  <p><small>Shapes come in pairs going up the strings: two whole-whole, two half-whole, two whole-half. This position uses six of the seven; ${grpNums(left)} is the one left out. Tap a group to start the position there.</small></p>
+  <p><small>Three W's (on 5, 1, 4; 1 2 3 is the middle one), then two half-step starts (7, 3), then two minor starts (6, 2), and round again. This position uses six; ${grpNums(left)} is left out. Tap a group to start there.</small></p>
   <div class="gnav"><button class="btn" id="grp-prev" aria-label="Previous position">‹</button><button class="btn primary" id="grp-play" aria-label="Hear the position">▶</button><button class="btn" id="grp-nextp" aria-label="Next position">›</button><span><small>Starting on ${lab(DIATONIC[S.grpStart])}, low E fret ${P[0].f}</small></span></div>
   <div class="gstr">${rows.join('')}</div>
-  <p><small>On the B string the shape slides one fret up: G to B is a major third, not a fourth.</small></p>`;
+  <p><small>Between G and B every jump lands one fret further up.</small></p>
+  <p>Play the position up and down, singing every number. The shapes are landmarks; the numbers are what you hear.</p>`;
   renderFB()}
-function grpPlay(){const P=STEP.gp;if(!P||!P.length)return;stopAll();ensure();const t0=ctx.currentTime+0.05,dt=0.26;
+function grpPlay(){const P0=STEP.gp;if(!P0||!P0.length)return;const P=[...P0,...P0.slice(0,-1).reverse()];stopAll();ensure();const t0=ctx.currentTime+0.05,dt=0.26;
   P.forEach((c,j)=>{pluck(c.m,t0+j*dt,j===P.length-1?1.4:0.5,0.4);setTimeout(()=>{if(S.tab==='step'&&S.stepMode==='grp'){cellNow=c.s+'-'+c.f;renderFB()}},50+j*dt*1000)});
   setTimeout(()=>{if(S.tab==='step'){cellNow=null;renderFB()}},50+P.length*dt*1000+300)}
 $('grp-info').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ensure();
