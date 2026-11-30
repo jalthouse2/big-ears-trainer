@@ -853,6 +853,29 @@ body.paused .circgo{opacity:.5}
 .stepinfo .k.ring{background:transparent!important;border:2px solid var(--muted)}
 .stepinfo .k.fill{background:var(--muted)}
 .stepinfo .sw{display:inline-block;border-radius:50%;margin:0 5px 0 2px;vertical-align:middle}
+.dot.g0,.dot.g1,.dot.g2{background:var(--gc);border:2px solid var(--gc);color:var(--on-brass);position:relative;z-index:1}
+.dot.g0{--gc:var(--gr0)}.dot.g1{--gc:var(--gr1)}.dot.g2{--gc:var(--gr2)}
+.dot.g0.dim,.dot.g1.dim,.dot.g2.dim{background:transparent;color:var(--fg);opacity:.55}
+:root{--gr0:#7FD1B9;--gr1:#F2925C;--gr2:#BE9BF5}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--gr0:#1F8A6E;--gr1:#C55A1E;--gr2:#7A4BC9}}
+:root[data-theme="light"]{--gr0:#1F8A6E;--gr1:#C55A1E;--gr2:#7A4BC9}
+.grpinfo{display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.45}
+.grpinfo p{margin:0}.grpinfo small{color:var(--muted)}
+.grpkey{display:flex;flex-direction:column;gap:8px}
+.grpkey div{display:flex;align-items:center;gap:12px}
+.gshape{display:inline-grid;grid-template-columns:repeat(5,14px);height:18px;align-items:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:none}
+.gshape i{width:12px;height:12px;border-radius:50%;justify-self:center}
+.gshape b{width:1px;height:18px;background:var(--line);justify-self:end;grid-row:1}
+.gring{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gring button{border-radius:12px;border:2px solid var(--gc);background:transparent;color:var(--fg);font-family:var(--font-mono);font-size:15px;padding:6px 9px;min-height:40px;line-height:1.1}
+.gring button.on{background:var(--gc);color:var(--on-brass)}
+.gring button.first{outline:2px solid var(--brass);outline-offset:2px}
+.gring button.g0{--gc:var(--gr0)}.gring button.g1{--gc:var(--gr1)}.gring button.g2{--gc:var(--gr2)}
+.gring .ar{color:var(--muted);font-size:13px}
+.gstr{display:grid;grid-template-columns:auto auto 1fr;gap:4px 12px;align-items:center}
+.gstr span:nth-child(3n+1){color:var(--muted);font-size:13px}
+.gstr b{font-family:var(--font-mono)}
+.gnav{display:flex;gap:10px;align-items:center}
 .stepinfo{display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.45}
 .stepinfo p{margin:0}
 .stepinfo .k{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
@@ -1252,7 +1275,7 @@ details.lvw>summary::-webkit-details-marker{display:none}
 <button class="card" data-open="vox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16M3 9.3h18M3 14.7h18"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="6" cy="17.3" r="1.8" fill="currentColor" stroke="none"/></svg><span><span class="t">Chords on the neck</span><span class="s">Shapes, inversions and triads</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 <button class="card" data-open="dec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/><path d="M14 11.5h5M16.5 9v5" /><circle cx="6" cy="9" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg><span><span class="t">Chord decoder</span><span class="s">Tab, notes, numbers or a name: what chord is it?</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 <button class="card" data-open="key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16.5 6.5l2.5 2.5M14 9l2 2"/></svg><span><span class="t">Key finder</span><span class="s">Paste a tab, type notes or play along: what key is it?</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-<button class="card" data-open="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h5v-5h5V9h5V4h3"/></svg><span><span class="t">Steps on the neck</span><span class="s">Half and whole steps, along the string and across</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<button class="card" data-open="step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h5v-5h5V9h5V4h3"/></svg><span><span class="t">Steps on the neck</span><span class="s">Half and whole steps, and groups of three across the neck</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 <button class="card" data-open="free"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/></svg><span><span class="t">Free play</span><span class="s">Tap any number and feel it against home</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 <button class="card" data-open="cc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v3M21 12h-3M12 21v-3M3 12h3"/><path d="M8 14.5L12 7l4 7.5z"/></svg><span><span class="t">Chord chart</span><span class="s">Every chord in the key and its numbers</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 <button class="card" data-open="jam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg><span><span class="t">Jam</span><span class="s">Loop a progression and play over it</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -1548,9 +1571,10 @@ details.lvw>summary::-webkit-details-marker{display:none}
   </section>
 
   <section class="stage" id="panel-step" hidden>
-    <div class="seg keep voxmode" id="step-mode"><button data-v="see">Explore</button><button data-v="find">Find it</button><button data-v="walk">Walk</button></div>
+    <div class="seg keep voxmode" id="step-mode"><button data-v="see">Explore</button><button data-v="find">Find it</button><button data-v="walk">Walk</button><button data-v="grp">Groups of 3</button></div>
     <p class="eyebrow">Steps on the neck</p>
-    <div class="howto"><p class="why"><b>Why:</b> melodies move mostly by steps. Knowing where the next half or whole step is, on this string or the next, lets your hand follow your ear without leaving its spot.</p><p>Same note, one string over: 5 frets away (4 between G and B).</p><p>A half step is 1 fret, a whole step 2. Across a string, add or take away from that 5.</p><p>Explore: tap any note to see its neighbours. Find it: the app names a step, you find it on the next string. Walk: hear a short line and play it in one position.</p></div>
+    <div class="howto"><p class="why"><b>Why:</b> melodies move mostly by steps. Knowing where the next half or whole step is, on this string or the next, lets your hand follow your ear without leaving its spot.</p><p>Same note, one string over: 5 frets away (4 between G and B).</p><p>A half step is 1 fret, a whole step 2. Across a string, add or take away from that 5.</p><p>Explore: tap any note to see its neighbours. Find it: the app names a step, you find it on the next string. Walk: hear a short line and play it in one position. Groups of 3: see a whole position as three numbers per string.</p></div>
+    <div class="grpinfo keep" id="grp-info" hidden></div>
     <div class="field" id="step-size-f"><div class="seg" id="step-size"><button data-v="0">Same note</button><button data-v="1">Half step</button><button data-v="2">Whole step</button><button data-v="all">All</button></div></div>
     <div class="stepinfo keep" id="step-info"></div>
     <div class="actions" id="step-row"><p class="prompt" id="step-prompt">Press ▶ to start.</p></div>
@@ -2498,7 +2522,7 @@ const curWin=()=>{if(S.tab==='step')return stepWin();if(S.tab==='key')return WIN
 const inWin=(f,W)=>f>=W.lo&&f<=W.hi;
 function renderFB(){
   if(S.inst==='piano')return renderKB();
-  const el=$('fb');if(!el)return;const W0=curWin(),W={lo:Math.min(W0.lo,FRETS),hi:Math.min(W0.hi,FRETS),name:W0.name},whole=W.lo===0&&W.hi>=FRETS;
+  const el=$('fb');if(!el)return;const FM=S.tab==='step'&&S.stepMode==='grp'&&S.inst==='guitar'?Math.max(FRETS,17):FRETS,W0=curWin(),W={lo:Math.min(W0.lo,FM),hi:Math.min(W0.hi,FM),name:W0.name},whole=W.lo===0&&W.hi>=FRETS;
   const zoom=!whole&&!(S.tab==='vox'&&(S.vxStr!=='all'||S.voxMode==='shell'||S.voxMode==='std'));
   FRETLIST=zoom?Array.from({length:W.hi-W.lo+1},(_,i)=>W.lo+i):Array.from({length:FRETS+1},(_,i)=>i);
   const hasNut=FRETLIST[0]===0,nf=FRETLIST.length-(hasNut?1:0);
@@ -4872,7 +4896,7 @@ function guideSync(t){const g=GUIDE[t];if(!g||!g.el)return;const show=!g.only||g
 var STEP={from:null,opts:[],cells:{},q:null,w:null,n:0,c:0,streak:0};
 if(S.stepMode==null)S.stepMode='see';if(S.stepSize==null)S.stepSize='1';
 function stepStr(s){const n=STR[s];return (S.inst==='guitar'?(s===0?'high e':s===OPEN.length-1?'low E':n):n)+' string'}
-function stepWin(){if(S.stepMode==='walk'&&STEP.w)return {lo:STEP.w.lo,hi:STEP.w.lo+4,name:'one position'};
+function stepWin(){if(S.stepMode==='grp')return grpWin();if(S.stepMode==='walk'&&STEP.w)return {lo:STEP.w.lo,hi:STEP.w.lo+4,name:'one position'};
   if(S.stepMode==='find'&&STEP.q){const lo=Math.max(0,Math.min(STEP.q.f-5,FRETS-10));return {lo,hi:Math.min(FRETS,lo+10),name:'around the note'}}return WINDOWS[0]}
 // the note's neighbours within reach: this string, and one string either side
 function stepCells(s,f,d){if(d==='all')return [0,1,2].flatMap(k=>stepCells(s,f,k));const m=OPEN[s]+f,out=[];
@@ -4887,9 +4911,9 @@ const stepAway=(c,f)=>{const df=c.f-f;return df===0?'same fret':`${Math.abs(df)}
 function stepSync(enter){if(enter){STEP.from=null;STEP.opts=[];STEP.cells={};STEP.q=null;STEP.w=null}
   const md=S.stepMode;document.querySelectorAll('#step-mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===md));
   document.querySelectorAll('#step-size button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(S.stepSize)));
-  $('step-size-f').hidden=md==='walk';$('step-info').hidden=md!=='see';
-  const row=$('step-next').closest('.actions');row.hidden=md==='see';$('step-row').hidden=md==='see';$('step-fb').hidden=md==='see';
-  if(md==='see')stepInfo();
+  $('step-size-f').hidden=md==='walk'||md==='grp';$('step-info').hidden=md!=='see';$('grp-info').hidden=md!=='grp';
+  const quiet=md==='see'||md==='grp',row=$('step-next').closest('.actions');row.hidden=quiet;$('step-row').hidden=quiet;$('step-fb').hidden=quiet;
+  if(md==='see')stepInfo();else if(md==='grp'){grpSync();stepScore();return}
   else if(!(md==='find'?STEP.q:STEP.w)){$('step-next').textContent='Start';$('step-prompt').textContent='Press ▶ to start.';$('step-fb').textContent=''}
   stepScore();renderFB()}
 function stepScore(){$('step-score').textContent=STEP.n?`${STEP.c}/${STEP.n} first try · streak ${STEP.streak}`:''}
@@ -4960,7 +4984,53 @@ function stepWalkDone(){const w=STEP.w;w.done=true;const first=w.tries===0;STEP.
   $('step-prompt').textContent='Play it again, singing the numbers. Then press → for the next one.';stepScore();
   setTimeout(()=>{if(STEP.w===w&&S.tab==='step')stepWalkPlay(false)},700)}
 
+
+/* Groups of 3: one position, three numbers per string, only three shapes */
+// a group is three neighbouring numbers; its shape is set by its two steps: whole-whole, whole-half or half-whole
+const GRP_T=[{k:'WW',nm:'whole-whole',f:[0,2,4]},{k:'WH',nm:'whole-half',f:[0,2,3]},{k:'HW',nm:'half-whole',f:[0,1,3]}];
+const grpStep=d=>((DIATONIC[(d+1)%7]-DIATONIC[d%7])+12)%12;
+const grpType=d=>{const a=grpStep(d),b=grpStep(d+1);return a===2&&b===2?0:a===2?1:2};
+const grpNums=d=>[0,1,2].map(i=>lab(DIATONIC[(d+i)%7])).join(' ');
+const GRP_RING=[0,3,6,2,5,1,4];   // string to string the next group starts three numbers on: 1 2 3 → 4 5 6 → 7 1 2 …
+if(S.grpStart==null)S.grpStart=0;
+function grpPos(){const d0=S.grpStart,lo=OPEN.length-1,want=DIATONIC[d0];
+  const f0=((T()+want-OPEN[lo])%12+12)%12;
+  const out=[];let m=OPEN[lo]+f0,d=d0;
+  for(let s=lo;s>=0;s--){for(let i=0;i<3;i++){out.push({s,f:m-OPEN[s],m,d:d%7,i,t:0});
+      const st=grpStep(d%7);m+=st;d++}}
+  // each string's group type is set by its first number
+  for(let s=0;s<OPEN.length;s++){const g=out.filter(c=>c.s===s);const t=grpType(g[0].d);g.forEach(c=>c.t=t)}
+  return out}
+function grpWin(){const P=STEP.gp||[];if(!P.length)return WINDOWS[0];const fs=P.map(c=>c.f);
+  const lo=Math.max(0,Math.min(...fs)-1),hi=Math.min(17,Math.max(...fs)+1);return {lo,hi:Math.max(hi,lo+6),name:'this position'}}
+function grpSync(){const el=$('grp-info');
+  if(S.inst!=='guitar'){STEP.gp=[];STEP.cells={};el.innerHTML='<p>Groups of three are drawn for the guitar. Switch the instrument in Settings.</p>';return}
+  const P=grpPos();STEP.gp=P;STEP.cells={};P.forEach(c=>STEP.cells[c.s+'-'+c.f]='g'+c.t);
+  const firsts=[...new Set(P.filter(c=>c.i===0).map(c=>c.d))];   // the six groups in this position
+  const shape=t=>`<span class="gshape">${[0,1,2,3,4].map(x=>GRP_T[t].f.includes(x)?`<i style="grid-column:${x+1};grid-row:1;background:var(--gr${t})"></i>`:'').join('')}${[1,2,3,4].map(x=>`<b style="grid-column:${x}"></b>`).join('')}</span>`;
+  const used=d=>firsts.includes(d);
+  const ring=GRP_RING.map((d,j)=>`<button class="g${grpType(d)}${used(d)?' on':''}${d===S.grpStart?' first':''}" data-d="${d}">${grpNums(d)}</button>`).join('<span class="ar">→</span>');
+  const left=GRP_RING.find(d=>!used(d));
+  const rows=[];for(let s=OPEN.length-1;s>=0;s--){const g=P.filter(c=>c.s===s);
+    rows.push(`<span>${stepStr(s)}</span><b>${g.map(c=>lab(DIATONIC[c.d])).join(' ')}</b><span>${shape(g[0].t)} <small>frets ${g[0].f}–${g[2].f}</small></span>`)}
+  el.innerHTML=`<div class="grpkey">${GRP_T.map((t,i)=>`<div>${shape(i)}<span><b>${t.nm}</b> <small>${[0,1,2,3,4,5,6].filter(d=>grpType(d)===i).map(grpNums).join(' · ')}</small></span></div>`).join('')}</div>
+  <p><small>Only three shapes. A half step (3–4 or 7–1) inside the group is what bends it.</small></p>
+  <p><b>The chain.</b> Each string picks up three numbers after the last one. Seven groups, always in this order:</p>
+  <div class="gring" id="grp-ring">${ring}</div>
+  <p><small>Shapes come in pairs going up the strings: two whole-whole, two half-whole, two whole-half. This position uses six of the seven; ${grpNums(left)} is the one left out. Tap a group to start the position there.</small></p>
+  <div class="gnav"><button class="btn" id="grp-prev" aria-label="Previous position">‹</button><button class="btn primary" id="grp-play" aria-label="Hear the position">▶</button><button class="btn" id="grp-nextp" aria-label="Next position">›</button><span><small>Starting on ${lab(DIATONIC[S.grpStart])}, low E fret ${P[0].f}</small></span></div>
+  <div class="gstr">${rows.join('')}</div>
+  <p><small>On the B string the shape slides one fret up: G to B is a major third, not a fourth.</small></p>`;
+  renderFB()}
+function grpPlay(){const P=STEP.gp;if(!P||!P.length)return;stopAll();ensure();const t0=ctx.currentTime+0.05,dt=0.26;
+  P.forEach((c,j)=>{pluck(c.m,t0+j*dt,j===P.length-1?1.4:0.5,0.4);setTimeout(()=>{if(S.tab==='step'&&S.stepMode==='grp'){cellNow=c.s+'-'+c.f;renderFB()}},50+j*dt*1000)});
+  setTimeout(()=>{if(S.tab==='step'){cellNow=null;renderFB()}},50+P.length*dt*1000+300)}
+$('grp-info').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ensure();
+  if(b.dataset.d!=null){S.grpStart=+b.dataset.d;persist();stopAll();grpSync();const d=+b.dataset.d,m0=STEP.gp[0].m;[0,1,2].forEach(i=>pluck(STEP.gp[i].m,ctx.currentTime+0.05+i*0.3,0.8,0.42));return}
+  if(b.id==='grp-play')return grpPlay();
+  if(b.id==='grp-prev'||b.id==='grp-nextp'){S.grpStart=(S.grpStart+(b.id==='grp-prev'?6:1))%7;persist();stopAll();grpSync()}});
 function stepTap(s,f){const id=s+'-'+f,m=OPEN[s]+f;ensure();
+  if(S.stepMode==='grp'){stopAll();pluck(m,ctx.currentTime+0.03,1.2,0.45);return stepFlash(id)}
   if(S.stepMode==='find')return stepFindAns(s,f,m);
   if(S.stepMode==='walk')return stepWalkAns(m,id,false);
   const fr=STEP.from,hit=fr&&STEP.opts.find(c=>c.s===s&&c.f===f);stopAll();const t=ctx.currentTime+0.03;
@@ -4977,7 +5047,7 @@ $('step-size').addEventListener('click',e=>{const b=e.target.closest('button');i
 $('step-next').addEventListener('click',()=>S.stepMode==='walk'?stepWalkNext():stepFindNext());
 $('step-hear').addEventListener('click',()=>{ensure();if(S.stepMode==='walk')return STEP.w?stepWalkPlay(false):stepWalkNext();
   if(!STEP.q)return stepFindNext();stopAll();pluck(STEP.q.m,ctx.currentTime+0.03,1.4,0.45)});
-GUIDE.step={prompt:'step-prompt',only:()=>S.stepMode!=='see',lines:['Press ▶ to start.','Listen, and look at the gold note.','Play the next note on your guitar, then tap where you found it.','Press → for the next one.'],
+GUIDE.step={prompt:'step-prompt',only:()=>S.stepMode==='find'||S.stepMode==='walk',lines:['Press ▶ to start.','Listen, and look at the gold note.','Play the next note on your guitar, then tap where you found it.','Press → for the next one.'],
   cur:()=>{const q=S.stepMode==='walk'?STEP.w:STEP.q;return !q?[0]:q.done?[3]:[1,2]}};
 Object.keys(GUIDE).forEach(guideBuild);
 document.addEventListener('click',()=>setTimeout(()=>{const t=S.tab;if(GUIDE[t])guideSync(t)},80));
