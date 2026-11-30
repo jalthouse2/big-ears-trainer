@@ -876,6 +876,14 @@ body.paused .circgo{opacity:.5}
 .gstr .gs{color:var(--muted);font-size:13px}
 .gstr b{font-family:var(--font-mono)}
 .gstr .gj{grid-column:1/-1;color:var(--muted);font-size:12px;padding-left:8px;margin:-2px 0}
+.ggrid{display:grid;grid-template-columns:52px repeat(6,1fr);gap:4px;align-items:center}
+.ggrid .gh{text-align:center;color:var(--muted);font-size:12px;font-family:var(--font-mono)}
+.ggrid .grow{display:contents}
+.ggrid .gf{font-size:12px;color:var(--muted);text-align:left;padding:8px 0}
+.ggrid .gc{text-align:center;font-family:var(--font-mono);font-size:14px;letter-spacing:1px;border-radius:8px;padding:8px 0;border:2px solid var(--gcol);color:var(--fg)}
+.ggrid .gc.g0{--gcol:var(--gr0)}.ggrid .gc.g1{--gcol:var(--gr1)}.ggrid .gc.g2{--gcol:var(--gr2)}
+.ggrid .grow.on .gc{background:var(--gcol);color:var(--on-brass)}
+.ggrid .grow.on .gf{color:var(--brass);font-weight:700}
 .gnav{display:flex;gap:10px;align-items:center}
 .stepinfo{display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.45}
 .stepinfo p{margin:0}
@@ -4994,7 +5002,7 @@ const grpType=d=>{const a=grpStep(d),b=grpStep(d+1);return a===2&&b===2?0:a===2?
 const grpNums=d=>[0,1,2].map(i=>lab(DIATONIC[(d+i)%7])).join(' ');
 const GRP_RING=[4,0,3,6,2,5,1];   // string to string the next group starts three numbers on: 5 6 7 → 1 2 3 → 4 5 6 → 7 1 2 …
 if(S.grpStart==null)S.grpStart=0;
-function grpPos(){const d0=S.grpStart,lo=OPEN.length-1,want=DIATONIC[d0];
+function grpPos(start){const d0=start==null?S.grpStart:start,lo=OPEN.length-1,want=DIATONIC[d0];
   const f0=((T()+want-OPEN[lo])%12+12)%12;
   const out=[];let m=OPEN[lo]+f0,d=d0;
   for(let s=lo;s>=0;s--){for(let i=0;i<3;i++){out.push({s,f:m-OPEN[s],m,d:d%7,i,t:0});
@@ -5012,6 +5020,8 @@ function grpSync(){const el=$('grp-info');
   const used=d=>firsts.includes(d);
   const ring=GRP_RING.map((d,j)=>`<button class="g${grpType(d)}${used(d)?' on':''}${d===S.grpStart?' first':''}" data-d="${d}">${grpNums(d)}</button>`).join('<span class="ar">→</span>');
   const left=GRP_RING.find(d=>!used(d));
+  const all=[0,1,2,3,4,5,6].map(d=>({d,p:grpPos(d)})).sort((a,b)=>a.p[0].f-b.p[0].f);
+  const grid=all.map(({d,p})=>`<button class="grow${d===S.grpStart?' on':''}" data-d="${d}"><span class="gf">fret ${p[0].f}</span>${[5,4,3,2,1,0].map(s=>{const g=p.filter(c=>c.s===s);return `<span class="gc g${g[0].t}">${g.map(c=>lab(DIATONIC[c.d])).join('')}</span>`}).join('')}</button>`).join('');
   const rows=[];for(let s=OPEN.length-1;s>=0;s--){const g=P.filter(c=>c.s===s);
     if(s<OPEN.length-1){const pv=P.filter(c=>c.s===s+1)[2],j=grpStep(pv.d)===1?'half':'whole';rows.push(`<span class="gj">↑ ${j}-step jump, ${lab(DIATONIC[pv.d])} to ${lab(DIATONIC[g[0].d])}</span>`)}
     rows.push(`<span class="gs">${stepStr(s)}</span><b>${g.map(c=>lab(DIATONIC[c.d])).join(' ')}</b><span>${shape(g[0].t)} <small>${GRP_T[g[0].t].nm}</small></span>`)}
@@ -5020,6 +5030,8 @@ function grpSync(){const el=$('grp-info');
   <p><b>The order never changes.</b> Each string carries on from the last, by a half-step or whole-step jump. Up the strings:</p>
   <div class="gring" id="grp-ring">${ring}</div>
   <p><small>Three W's (on 5, 1, 4; 1 2 3 is the middle one), then two half-step starts (7, 3), then two minor starts (6, 2), and round again. This position uses six; ${grpNums(left)} is left out. Tap a group to start there.</small></p>
+  <p><b>Every position.</b> <small>Start on any number on the low E: each row is the same order, just shifted. Going down the rows moves up the neck.</small></p>
+  <div class="ggrid" id="grp-grid"><span></span>${['E','A','D','G','B','e'].map(x=>`<span class="gh">${x}</span>`).join('')}${grid}</div>
   <div class="gnav"><button class="btn" id="grp-prev" aria-label="Previous position">‹</button><button class="btn primary" id="grp-play" aria-label="Hear the position">▶</button><button class="btn" id="grp-nextp" aria-label="Next position">›</button><span><small>Starting on ${lab(DIATONIC[S.grpStart])}, low E fret ${P[0].f}</small></span></div>
   <div class="gstr">${rows.join('')}</div>
   <p><small>Between G and B every jump lands one fret further up.</small></p>
