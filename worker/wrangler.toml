@@ -2,6 +2,7 @@ name = "big-ears-push"
 main = "worker.js"
 compatibility_date = "2025-09-01"
 workers_dev = true
+# The address is <name>.<account subdomain>.workers.dev. If the subdomain is renamed in Cloudflare, push any change here to redeploy; the workflow rewrites push-config.json, which the app reads.
 
 [triggers]
 crons = ["*/15 * * * *"]
